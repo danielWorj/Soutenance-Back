@@ -6,6 +6,22 @@ Initialise la BDD et enregistre tous les Blueprints.
 
 from flask import Flask, jsonify
 from flask_cors import CORS
+import json
+import numpy as np
+from flask.json.provider import DefaultJSONProvider
+
+# ─────────────────────────────────────────────
+# Encodeur JSON personnalisé : gère les types numpy
+# Compatible Flask >= 3.0
+# ─────────────────────────────────────────────
+class NumpyJSONProvider(DefaultJSONProvider):
+    @staticmethod
+    def default(obj):
+        if isinstance(obj, np.integer):  return int(obj)
+        if isinstance(obj, np.floating): return float(obj)
+        if isinstance(obj, np.bool_):    return bool(obj)
+        if isinstance(obj, np.ndarray):  return obj.tolist()
+        return DefaultJSONProvider.default(obj)
 
 from services.db_config import init_db
 from api.data_api      import data_bp
@@ -18,6 +34,8 @@ from api.graphique_api import graphique_bp
 # ─────────────────────────────────────────────
 
 app = Flask(__name__)
+app.json_provider_class = NumpyJSONProvider
+app.json = NumpyJSONProvider(app)
 CORS(app)  # En prod : restreindre aux origines du frontend
 
 # ─────────────────────────────────────────────

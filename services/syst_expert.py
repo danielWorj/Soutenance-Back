@@ -42,27 +42,27 @@ def tester_stationnarite(serie: pd.Series) -> Dict:
 
     # Test ADF
     adf_res = adfuller(serie.dropna(), autolag="AIC")
-    resultats["adf_statistic"] = round(adf_res[0], 4)
-    resultats["adf_pvalue"]    = round(adf_res[1], 4)
-    resultats["adf_stationnaire"] = adf_res[1] < 0.05
+    resultats["adf_statistic"] = float(round(adf_res[0], 4))
+    resultats["adf_pvalue"]    = float(round(adf_res[1], 4))
+    resultats["adf_stationnaire"] = bool(adf_res[1] < 0.05)
 
     # Test KPSS
     try:
         kpss_res = kpss(serie.dropna(), regression="c", nlags="auto")
-        resultats["kpss_statistic"] = round(kpss_res[0], 4)
-        resultats["kpss_pvalue"]    = round(kpss_res[1], 4)
-        resultats["kpss_stationnaire"] = kpss_res[1] >= 0.05
+        resultats["kpss_statistic"] = float(round(kpss_res[0], 4))
+        resultats["kpss_pvalue"]    = float(round(kpss_res[1], 4))
+        resultats["kpss_stationnaire"] = bool(kpss_res[1] >= 0.05)
     except Exception:
-        resultats["kpss_stationnaire"] = resultats["adf_stationnaire"]
+        resultats["kpss_stationnaire"] = bool(resultats["adf_stationnaire"])
 
     # Recommandation d = nombre de différenciations
     if resultats["adf_stationnaire"] and resultats.get("kpss_stationnaire", True):
-        resultats["d_recommande"] = 0
+        resultats["d_recommande"] = int(0)
     else:
         # Tester sur la série différenciée
         diff1 = serie.diff().dropna()
         adf_d1 = adfuller(diff1, autolag="AIC")
-        resultats["d_recommande"] = 1 if adf_d1[1] < 0.05 else 2
+        resultats["d_recommande"] = int(1 if adf_d1[1] < 0.05 else 2)
 
     return resultats
 
@@ -182,7 +182,7 @@ def entrainer_modele(
         return rapport
 
     serie = df["prix_usd"]
-    exog  = df[["precip_ci", "precip_ghana", "precip_cameroun"]].fillna(method="ffill")
+    exog  = df[["precip_ci", "precip_ghana", "precip_cameroun"]].ffill().bfill()
 
     # ── Étape 2 : Diagnostic stationnarité ─────────
     diag = tester_stationnarite(serie)

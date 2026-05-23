@@ -7,6 +7,7 @@ Toutes les réponses sont en JSON avec { statut, message, data }.
 from flask import Blueprint, request, jsonify
 
 from services.data_provider import (
+    fetch_enso_oni,
     fetch_toutes_precipitations,
     fetch_precipitations,
     fetch_prix_cacao,
@@ -108,3 +109,12 @@ def apercu_donnees():
         })
     except Exception as e:
         return reponse(False, f"Erreur : {e}")
+
+
+@data_bp.route("/import/enso", methods=["POST"])
+def importer_enso():
+    """Importe l'indice ENSO/ONI mensuel depuis NOAA CPC."""
+    date_debut = request.args.get("date_debut")
+    date_fin   = request.args.get("date_fin")
+    ok, msg, nb = fetch_enso_oni(date_debut, date_fin)
+    return reponse(ok, msg, {"nb_lignes": nb})

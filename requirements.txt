@@ -20,3 +20,4 @@ requests>=2.32.2
 
 # Utilitaires
 python-dotenv>=1.0.1
+yfinance>=0.2.40
