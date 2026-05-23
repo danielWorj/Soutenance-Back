@@ -1,0 +1,94 @@
+┌──────────┐     API REST      ┌─────────────────┐
+│ Frontend │ ←───────────────→ │    Backend       │
+│ React/   │                   │  FastAPI/Flask   │
+│ Vue.js   │                   └────────┬─────────┘
+└──────────┘                            │
+                                        │ appel interne
+                              ┌─────────▼─────────┐
+                              │   Système Expert   │
+                              │  ┌─────────────┐  │
+                              │  │ Diagnostic  │  │
+                              │  │ ADF/KPSS    │  │
+                              │  ├─────────────┤  │
+                              │  │ Sélection   │  │
+                              │  │ ordres AIC  │  │
+                              │  ├─────────────┤  │
+                              │  │ SARIMAX fit │  │
+                              │  ├─────────────┤  │
+                              │  │ Validation  │  │
+                              │  │ MAE/RMSE    │  │
+                              │  └─────────────┘  │
+                              └───────────────────┘
+                                        │
+                              ┌─────────▼─────────┐
+                              │     Base de        │
+                              │     données        │
+                              │  (modèles, logs,   │
+                              │   prévisions)      │
+                              └───────────────────┘
+
+
+Les 3 fonctionnalités de l'application
+1. ⚙️ Administration du système expert
+
+Gérer le cycle de vie du modèle SARIMAX
+
+
+Import des données (prix ICCO + précipitations)
+Lancement de l'entraînement automatique
+Consultation des paramètres générés (p,d,q,P,D,Q)
+Historique des modèles entraînés
+Indicateurs de performance (MAE, RMSE, MAPE)
+
+
+2. 📊 Génération de graphiques
+
+Explorer visuellement les données disponibles
+
+
+Sélection de la période (date début → date fin)
+Choix de la variable (prix, précipitations par pays)
+Graphes combinés (double axe prix + pluies)
+Export du graphe
+
+
+3. 🔮 Prévision des prix
+
+Produire et consulter les prévisions
+
+
+Sélection de l'horizon (1, 3, 6, 12 mois)
+Affichage prix prévu + intervalle de confiance
+Signal d'alerte (🟢 🟡 🔴)
+Historique des prévisions
+Export des résultats
+
+
+Vue d'ensemble
+Application CacaoForecast
+│
+├── ⚙️  Admin système expert  →  Modèle SARIMAX vivant
+├── 📊  Graphiques            →  Compréhension des données
+└── 🔮  Prévisions            →  Aide à la décision
+
+
+
+
+
+
+backend/
+│
+├── services/
+│   ├── data_provider.py      # Appels APIs + récupération données
+│   ├── syst_expert.py        # Entraînement SARIMAX automatique
+│   ├── prevision.py          # Prévisions (utilise modèle de syst_expert)
+│   ├── graphique_generator.py # Génération graphiques → retourne image
+│   └── db_config.py          # Connexion et gestion BDD
+│
+├── api/
+│   ├── data_api.py           # Import données (status true/false)
+│   ├── expert_api.py         # Administration système expert
+│   ├── prevision_api.py      # Endpoints prévisions → JSON
+│   └── graphique_api.py      # Endpoints graphiques → image
+│
+└── main.py                   # Point d'entrée, enregistre tous les routers

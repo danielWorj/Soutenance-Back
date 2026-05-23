@@ -1,0 +1,17 @@
+Scheduler (CRON mensuel)
+        │
+        ▼
+  DataProvider
+  ┌─────────────────────────┐
+  │  CHIRPS/Open-Meteo      │  → Précipitations
+  │  ICCO/FAO               │  → Prix
+  └─────────────────────────┘
+        │
+        ▼
+   Validation & Nettoyage
+        │
+        ▼
+     Base de données
+        │
+        ▼
+   Système Expert (si nouvelles données)

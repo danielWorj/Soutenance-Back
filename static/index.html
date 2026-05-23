@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CacaoForecast — API Tester</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #c8a84b;
+    --accent2: #3bb27a;
+    --accent3: #e05a3a;
+    --text: #e8e2d6;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 48px 32px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 56px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--border);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .health {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #555;
+    transition: background 0.3s;
+  }
+  .dot.ok { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .dot.err { background: var(--accent3); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .card-routes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .tag.post { background: #1e3a2a; color: var(--accent2); }
+  .tag.get  { background: #1a2e3a; color: #5bb8e8; }
+  .tag.put  { background: #3a2e1a; color: #e8a03a; }
+  .tag.del  { background: #3a1a1a; color: var(--accent3); }
+
+  .card-arrow {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: 1.2rem;
+    align-self: flex-end;
+  }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍫 Cacao<span>Forecast</span></h1>
+  <span class="badge">API TESTER v1.0</span>
+  <div class="health">
+    <div class="dot" id="dot"></div>
+    <span id="health-label">vérification...</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <a class="card" href="test_data.html">
+    <div class="card-icon">📥</div>
+    <h2>Import des Données</h2>
+    <p>Importer les prix du cacao et les précipitations des 3 pays via les APIs externes.</p>
+    <div class="card-routes">
+      <span class="tag post">POST /import/prix</span>
+      <span class="tag post">POST /import/precipitations</span>
+      <span class="tag post">POST /import/tout</span>
+      <span class="tag get">GET /apercu</span>
+      <span class="tag get">GET /historique-imports</span>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card" href="test_expert.html">
+    <div class="card-icon">⚙️</div>
+    <h2>Système Expert</h2>
+    <p>Administrer le modèle SARIMAX : entraînement, statut, historique, activation.</p>
+    <div class="card-routes">
+      <span class="tag post">POST /entrainer</span>
+      <span class="tag get">GET /statut</span>
+      <span class="tag get">GET /modele-actif</span>
+      <span class="tag get">GET /historique-modeles</span>
+      <span class="tag put">PUT /activer/:id</span>
+      <span class="tag del">DELETE /modele/:id</span>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card" href="test_prevision.html">
+    <div class="card-icon">🔮</div>
+    <h2>Prévisions</h2>
+    <p>Générer des prévisions de prix sur 1 à 24 mois avec intervalles de confiance et alertes.</p>
+    <div class="card-routes">
+      <span class="tag post">POST /generer</span>
+      <span class="tag get">GET /historique</span>
+      <span class="tag get">GET /seuils/actuels</span>
+      <span class="tag put">PUT /seuils</span>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="card" href="test_graphique.html">
+    <div class="card-icon">📊</div>
+    <h2>Graphiques</h2>
+    <p>Générer des visualisations : prix, précipitations, graphe combiné, prévisions.</p>
+    <div class="card-routes">
+      <span class="tag get">GET /prix</span>
+      <span class="tag get">GET /precipitations</span>
+      <span class="tag get">GET /combine</span>
+      <span class="tag get">GET /prevision</span>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+</div>
+
+<footer>
+  <span>Flask · SQLite · SARIMAX · Open-Meteo · FAO-GIEWS</span>
+  <span id="base-url">http://localhost:5000</span>
+</footer>
+
+<script>
+  async function checkHealth() {
+    const dot = document.getElementById('dot');
+    const label = document.getElementById('health-label');
+    try {
+      const r = await fetch('/health');
+      if (r.ok) {
+        dot.classList.add('ok');
+        label.textContent = 'API en ligne';
+      } else {
+        dot.classList.add('err');
+        label.textContent = 'API hors ligne';
+      }
+    } catch {
+      dot.classList.add('err');
+      label.textContent = 'API hors ligne';
+    }
+  }
+  checkHealth();
+</script>
+
+</body>
+</html>

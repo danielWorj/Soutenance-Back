@@ -1,0 +1,22 @@
+# ─────────────────────────────────────────────
+# CacaoForecast Backend — requirements.txt
+# ─────────────────────────────────────────────
+
+# API Framework
+flask>=3.0.3
+flask-cors>=4.0.1
+
+# Data & Modélisation
+pandas>=2.2.2
+numpy>=1.26.4
+statsmodels>=0.14.2
+scikit-learn>=1.5.0
+
+# Visualisation
+matplotlib>=3.9.0
+
+# HTTP (appels APIs externes)
+requests>=2.32.2
+
+# Utilitaires
+python-dotenv>=1.0.1

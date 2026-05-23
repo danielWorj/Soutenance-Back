@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — Prévisions</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e; --card: #161616; --border: #2a2a2a;
+    --accent: #c8a84b; --green: #3bb27a; --red: #e05a3a;
+    --orange: #e8a03a; --blue: #5bb8e8; --text: #e8e2d6; --muted: #888;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; padding: 32px; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 36px; padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .back { color: var(--accent); text-decoration: none; font-size: 1.2rem; }
+  h1 { font-size: 1.6rem; font-weight: 800; }
+  h1 span { color: var(--accent); }
+
+  .sections { display: flex; flex-direction: column; gap: 24px; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .section-header {
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .method {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    padding: 3px 8px; border-radius: 4px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .get  { background: #1a2e3a; color: var(--blue); }
+  .post { background: #1e3a2a; color: var(--green); }
+  .put  { background: #3a2e1a; color: var(--orange); }
+
+  .section-header h2 { font-size: 0.95rem; font-weight: 600; }
+  .section-header code { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+  .section-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
+  .field label { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .field input {
+    background: #0e0e0e; border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.85rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+
+  .slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .slider-wrap label { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .slider-val {
+    font-family: 'DM Mono', monospace; font-size: 0.9rem;
+    color: var(--accent); font-weight: 500; min-width: 50px; text-align: right;
+  }
+
+  .btn {
+    border: none; padding: 10px 24px; border-radius: 6px;
+    font-family: 'Syne', sans-serif; font-size: 0.85rem;
+    font-weight: 600; cursor: pointer; transition: opacity 0.2s; align-self: flex-start;
+  }
+  .btn-accent { background: var(--accent); color: #0e0e0e; }
+  .btn-orange { background: var(--orange); color: #0e0e0e; }
+  .btn:hover  { opacity: 0.85; }
+
+  .result {
+    background: #0a0a0a; border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    font-family: 'DM Mono', monospace; font-size: 0.78rem;
+    line-height: 1.6; color: var(--muted);
+    max-height: 340px; overflow-y: auto;
+    display: none; white-space: pre-wrap; word-break: break-all;
+  }
+  .result.visible { display: block; }
+  .result.ok  { border-color: #1e3a2a; color: #7dd4a0; }
+  .result.err { border-color: #3a1a1a; color: #e08070; }
+
+  .spinner {
+    display: none; width: 16px; height: 16px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Tableau des prévisions */
+  .prev-table { display: none; overflow-x: auto; }
+  .prev-table.visible { display: block; }
+  table { width: 100%; border-collapse: collapse; font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+  th {
+    background: #111; color: var(--muted); padding: 8px 12px;
+    text-align: left; border-bottom: 1px solid var(--border); font-weight: 500;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; }
+  tr:hover td { background: #111; }
+  .sig-vert   { color: var(--green); }
+  .sig-orange { color: var(--orange); }
+  .sig-rouge  { color: var(--red); }
+
+  .resume-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+  .rcard {
+    background: #111; border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 120px;
+  }
+  .rcard .rlabel { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+  .rcard .rval   { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="index.html">←</a>
+  <h1>🔮 <span>Prévisions</span> de Prix</h1>
+</div>
+
+<div class="sections">
+
+  <!-- Générer prévision -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method post">POST</span>
+      <h2>Générer une prévision</h2>
+      <code>/api/prevision/generer</code>
+    </div>
+    <div class="section-body">
+
+      <div class="slider-wrap">
+        <label>HORIZON DE PRÉVISION</label>
+        <div class="slider-row">
+          <input type="range" id="horizon" min="1" max="24" value="6"
+                 oninput="document.getElementById('horizon-val').textContent = this.value + ' mois'">
+          <span class="slider-val" id="horizon-val">6 mois</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>SEUIL BAS ALERTE (USD/t)</label>
+          <input type="number" id="seuil-bas" placeholder="ex: 2000" min="0">
+        </div>
+        <div class="field">
+          <label>SEUIL HAUT ALERTE (USD/t)</label>
+          <input type="number" id="seuil-haut" placeholder="ex: 5000" min="0">
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="genererPrevision()">Générer la prévision</button>
+        <div class="spinner" id="spin-prev"></div>
+      </div>
+
+      <!-- Résumé -->
+      <div class="resume-cards" id="resume-wrap" style="display:none">
+        <div class="rcard"><div class="rlabel">PRIX MOYEN</div><div class="rval" id="r-moyen">—</div></div>
+        <div class="rcard"><div class="rlabel">PRIX MIN</div><div class="rval" id="r-min">—</div></div>
+        <div class="rcard"><div class="rlabel">PRIX MAX</div><div class="rval" id="r-max">—</div></div>
+        <div class="rcard"><div class="rlabel">SIGNAL GLOBAL</div><div class="rval" id="r-signal">—</div></div>
+      </div>
+
+      <!-- Tableau des prévisions -->
+      <div class="prev-table" id="prev-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Mois</th><th>Date</th>
+              <th>Prix prévu (USD/t)</th><th>IC Bas</th><th>IC Haut</th><th>Signal</th>
+            </tr>
+          </thead>
+          <tbody id="prev-tbody"></tbody>
+        </table>
+      </div>
+
+      <pre class="result" id="res-prev"></pre>
+    </div>
+  </div>
+
+  <!-- Seuils actuels -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method get">GET</span>
+      <h2>Seuils d'alerte actuels</h2>
+      <code>/api/prevision/seuils/actuels</code>
+    </div>
+    <div class="section-body">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="getSeuils()">Voir les seuils</button>
+        <div class="spinner" id="spin-seuils"></div>
+      </div>
+      <pre class="result" id="res-seuils"></pre>
+    </div>
+  </div>
+
+  <!-- Mettre à jour seuils -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method put">PUT</span>
+      <h2>Mettre à jour les seuils</h2>
+      <code>/api/prevision/seuils</code>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="field">
+          <label>NOUVEAU SEUIL BAS (USD/t)</label>
+          <input type="number" id="new-seuil-bas" placeholder="ex: 2000" min="0">
+        </div>
+        <div class="field">
+          <label>NOUVEAU SEUIL HAUT (USD/t)</label>
+          <input type="number" id="new-seuil-haut" placeholder="ex: 5000" min="0">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-orange" onclick="updateSeuils()">Mettre à jour</button>
+        <div class="spinner" id="spin-upd-seuils"></div>
+      </div>
+      <pre class="result" id="res-upd-seuils"></pre>
+    </div>
+  </div>
+
+  <!-- Historique prévisions -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method get">GET</span>
+      <h2>Historique des prévisions</h2>
+      <code>/api/prevision/historique</code>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="field" style="max-width:200px">
+          <label>LIMITE</label>
+          <input type="number" id="hist-limit" value="20" min="1" max="500">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="getHistorique()">Voir l'historique</button>
+        <div class="spinner" id="spin-hist"></div>
+      </div>
+      <pre class="result" id="res-hist"></pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const SIGNAL_CLASS = { vert: 'sig-vert', orange: 'sig-orange', rouge: 'sig-rouge' };
+  const SIGNAL_ICON  = { vert: '🟢', orange: '🟡', rouge: '🔴' };
+
+  async function call(method, url, spinId, resId, body = null) {
+    const spin = document.getElementById(spinId);
+    const res  = document.getElementById(resId);
+    spin.style.display = 'block';
+    res.className = 'result';
+    const opts = { method };
+    if (body) { opts.headers = {'Content-Type':'application/json'}; opts.body = JSON.stringify(body); }
+    try {
+      const r    = await fetch(url, opts);
+      const data = await r.json();
+      res.textContent = JSON.stringify(data, null, 2);
+      res.classList.add('visible', data.statut ? 'ok' : 'err');
+      return data;
+    } catch(e) {
+      res.textContent = `Erreur réseau : ${e.message}`;
+      res.classList.add('visible', 'err');
+      return null;
+    } finally {
+      spin.style.display = 'none';
+    }
+  }
+
+  async function genererPrevision() {
+    const horizon = document.getElementById('horizon').value;
+    const bas  = document.getElementById('seuil-bas').value;
+    const haut = document.getElementById('seuil-haut').value;
+    let url = `/api/prevision/generer?horizon=${horizon}`;
+    if (bas)  url += `&seuil_bas=${bas}`;
+    if (haut) url += `&seuil_haut=${haut}`;
+
+    const data = await call('POST', url, 'spin-prev', 'res-prev');
+    if (!data || !data.statut) return;
+
+    // Remplir résumé
+    const r = data.data.resume;
+    document.getElementById('r-moyen').textContent  = r.prix_moyen + ' USD';
+    document.getElementById('r-min').textContent    = r.prix_min   + ' USD';
+    document.getElementById('r-max').textContent    = r.prix_max   + ' USD';
+    const sigEl = document.getElementById('r-signal');
+    sigEl.textContent  = SIGNAL_ICON[r.signal_global] + ' ' + r.signal_global.toUpperCase();
+    sigEl.className    = 'rval ' + SIGNAL_CLASS[r.signal_global];
+    document.getElementById('resume-wrap').style.display = 'flex';
+
+    // Remplir tableau
+    const tbody = document.getElementById('prev-tbody');
+    tbody.innerHTML = '';
+    for (const p of data.data.previsions) {
+      const cls = SIGNAL_CLASS[p.signal];
+      tbody.innerHTML += `
+        <tr>
+          <td>M+${p.mois}</td>
+          <td>${p.date}</td>
+          <td style="font-weight:600;color:var(--accent)">${p.prix_prevu.toLocaleString()} $</td>
+          <td>${p.ic_bas.toLocaleString()}</td>
+          <td>${p.ic_haut.toLocaleString()}</td>
+          <td class="${cls}">${SIGNAL_ICON[p.signal]} ${p.signal}</td>
+        </tr>`;
+    }
+    document.getElementById('prev-table').classList.add('visible');
+  }
+
+  function getSeuils() { call('GET', '/api/prevision/seuils/actuels', 'spin-seuils', 'res-seuils'); }
+
+  function updateSeuils() {
+    const bas  = parseFloat(document.getElementById('new-seuil-bas').value);
+    const haut = parseFloat(document.getElementById('new-seuil-haut').value);
+    if (!bas || !haut) return alert('Veuillez saisir les deux seuils');
+    call('PUT', '/api/prevision/seuils', 'spin-upd-seuils', 'res-upd-seuils', { seuil_bas: bas, seuil_haut: haut });
+  }
+
+  function getHistorique() {
+    const limit = document.getElementById('hist-limit').value;
+    call('GET', `/api/prevision/historique?limit=${limit}`, 'spin-hist', 'res-hist');
+  }
+</script>
+</body>
+</html>

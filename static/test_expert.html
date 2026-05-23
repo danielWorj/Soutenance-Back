@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — Système Expert</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e; --card: #161616; --border: #2a2a2a;
+    --accent: #c8a84b; --green: #3bb27a; --red: #e05a3a;
+    --orange: #e8a03a; --blue: #5bb8e8; --text: #e8e2d6; --muted: #888;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; padding: 32px; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 36px; padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .back { color: var(--accent); text-decoration: none; font-size: 1.2rem; }
+  h1 { font-size: 1.6rem; font-weight: 800; }
+  h1 span { color: var(--accent); }
+
+  .sections { display: flex; flex-direction: column; gap: 24px; }
+
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .section-header {
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .method {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    padding: 3px 8px; border-radius: 4px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .get    { background: #1a2e3a; color: var(--blue); }
+  .post   { background: #1e3a2a; color: var(--green); }
+  .put    { background: #3a2e1a; color: var(--orange); }
+  .delete { background: #3a1a1a; color: var(--red); }
+
+  .section-header h2 { font-size: 0.95rem; font-weight: 600; }
+  .section-header code { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+  .section-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
+  .field label { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .field input, .field select {
+    background: #0e0e0e; border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.85rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  .btn {
+    border: none; padding: 10px 24px; border-radius: 6px;
+    font-family: 'Syne', sans-serif; font-size: 0.85rem;
+    font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    align-self: flex-start;
+  }
+  .btn-accent { background: var(--accent); color: #0e0e0e; }
+  .btn-red    { background: var(--red); color: #fff; }
+  .btn-green  { background: var(--green); color: #0e0e0e; }
+  .btn:hover  { opacity: 0.85; }
+
+  .result {
+    background: #0a0a0a; border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    font-family: 'DM Mono', monospace; font-size: 0.78rem;
+    line-height: 1.6; color: var(--muted);
+    max-height: 300px; overflow-y: auto;
+    display: none; white-space: pre-wrap; word-break: break-all;
+  }
+  .result.visible { display: block; }
+  .result.ok  { border-color: #1e3a2a; color: #7dd4a0; }
+  .result.err { border-color: #3a1a1a; color: #e08070; }
+
+  .spinner {
+    display: none; width: 16px; height: 16px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .warning-box {
+    background: #2a1e0e; border: 1px solid #5a3a10;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 0.8rem; color: var(--orange); line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="index.html">←</a>
+  <h1>⚙️ Système <span>Expert</span></h1>
+</div>
+
+<div class="sections">
+
+  <!-- Statut -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method get">GET</span>
+      <h2>Statut du système</h2>
+      <code>/api/expert/statut</code>
+    </div>
+    <div class="section-body">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="getStatut()">Vérifier le statut</button>
+        <div class="spinner" id="spin-statut"></div>
+      </div>
+      <pre class="result" id="res-statut"></pre>
+    </div>
+  </div>
+
+  <!-- Entraîner -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method post">POST</span>
+      <h2>Lancer l'entraînement SARIMAX</h2>
+      <code>/api/expert/entrainer</code>
+    </div>
+    <div class="section-body">
+      <div class="warning-box">
+        ⚠️ L'entraînement peut prendre plusieurs minutes selon la quantité de données.
+        Le système expert réalise : ADF/KPSS → grid search AIC → fit SARIMAX → validation.
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>DATE DÉBUT (optionnel)</label>
+          <input type="date" id="train-debut">
+        </div>
+        <div class="field">
+          <label>DATE FIN (optionnel)</label>
+          <input type="date" id="train-fin">
+        </div>
+        <div class="field">
+          <label>SAISONNALITÉ</label>
+          <select id="train-saison">
+            <option value="12">12 mois (annuel)</option>
+            <option value="6">6 mois (semestriel)</option>
+            <option value="4">4 mois (trimestriel)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-green" onclick="lancerEntrainement()">Lancer l'entraînement</button>
+        <div class="spinner" id="spin-train"></div>
+      </div>
+      <pre class="result" id="res-train"></pre>
+    </div>
+  </div>
+
+  <!-- Modèle actif -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method get">GET</span>
+      <h2>Modèle actif</h2>
+      <code>/api/expert/modele-actif</code>
+    </div>
+    <div class="section-body">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="getModeleActif()">Voir le modèle actif</button>
+        <div class="spinner" id="spin-actif"></div>
+      </div>
+      <pre class="result" id="res-actif"></pre>
+    </div>
+  </div>
+
+  <!-- Historique modèles -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method get">GET</span>
+      <h2>Historique des modèles</h2>
+      <code>/api/expert/historique-modeles</code>
+    </div>
+    <div class="section-body">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="getHistorique()">Voir l'historique</button>
+        <div class="spinner" id="spin-hist"></div>
+      </div>
+      <pre class="result" id="res-hist"></pre>
+    </div>
+  </div>
+
+  <!-- Activer un modèle -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method put">PUT</span>
+      <h2>Activer un modèle</h2>
+      <code>/api/expert/activer/:id</code>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="field" style="max-width:200px">
+          <label>ID DU MODÈLE</label>
+          <input type="number" id="activer-id" placeholder="ex: 1" min="1">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-accent" onclick="activerModele()">Activer</button>
+        <div class="spinner" id="spin-activer"></div>
+      </div>
+      <pre class="result" id="res-activer"></pre>
+    </div>
+  </div>
+
+  <!-- Supprimer un modèle -->
+  <div class="section">
+    <div class="section-header">
+      <span class="method delete">DELETE</span>
+      <h2>Supprimer un modèle</h2>
+      <code>/api/expert/modele/:id</code>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="field" style="max-width:200px">
+          <label>ID DU MODÈLE</label>
+          <input type="number" id="suppr-id" placeholder="ex: 2" min="1">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-red" onclick="supprimerModele()">Supprimer</button>
+        <div class="spinner" id="spin-suppr"></div>
+      </div>
+      <pre class="result" id="res-suppr"></pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  async function call(method, url, spinId, resId, body = null) {
+    const spin = document.getElementById(spinId);
+    const res  = document.getElementById(resId);
+    spin.style.display = 'block';
+    res.className = 'result';
+    const opts = { method };
+    if (body) { opts.headers = {'Content-Type':'application/json'}; opts.body = JSON.stringify(body); }
+    try {
+      const r    = await fetch(url, opts);
+      const data = await r.json();
+      res.textContent = JSON.stringify(data, null, 2);
+      res.classList.add('visible', data.statut ? 'ok' : 'err');
+    } catch(e) {
+      res.textContent = `Erreur réseau : ${e.message}`;
+      res.classList.add('visible', 'err');
+    }
+    spin.style.display = 'none';
+  }
+
+  function getStatut()     { call('GET',    '/api/expert/statut',             'spin-statut', 'res-statut'); }
+  function getModeleActif(){ call('GET',    '/api/expert/modele-actif',        'spin-actif',  'res-actif'); }
+  function getHistorique() { call('GET',    '/api/expert/historique-modeles',  'spin-hist',   'res-hist'); }
+
+  function lancerEntrainement() {
+    let url = '/api/expert/entrainer?saisonnalite=' + document.getElementById('train-saison').value;
+    const d = document.getElementById('train-debut').value;
+    const f = document.getElementById('train-fin').value;
+    if (d) url += `&date_debut=${d}`;
+    if (f) url += `&date_fin=${f}`;
+    call('POST', url, 'spin-train', 'res-train');
+  }
+
+  function activerModele() {
+    const id = document.getElementById('activer-id').value;
+    if (!id) return alert('Veuillez saisir un ID');
+    call('PUT', `/api/expert/activer/${id}`, 'spin-activer', 'res-activer');
+  }
+
+  function supprimerModele() {
+    const id = document.getElementById('suppr-id').value;
+    if (!id) return alert('Veuillez saisir un ID');
+    if (!confirm(`Supprimer le modèle ID ${id} ?`)) return;
+    call('DELETE', `/api/expert/modele/${id}`, 'spin-suppr', 'res-suppr');
+  }
+</script>
+</body>
+</html>
